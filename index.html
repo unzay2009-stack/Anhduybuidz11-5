@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soi Cầu Tài Xỉu Pro Max</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom scrollbar cho dark mode */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        
+        /* Animation cho các nút */
+        .btn-bounce:active { transform: scale(0.95); }
+        
+        /* Hiệu ứng pulse cho khuyến nghị */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px currentColor; }
+            50% { box-shadow: 0 0 20px currentColor, 0 0 30px currentColor; }
+        }
+        .pulse-glow { animation: pulse-glow 2s infinite; }
+        
+        /* Grid cho lịch sử */
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+            gap: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-4xl">
+        
+        <!-- HEADER -->
+        <header class="text-center mb-6">
+            <h1 class="text-2xl md:text-4xl font-bold bg-gradient-to-r from-green-400 via-yellow-400 to-red-500 bg-clip-text text-transparent">
+                🎲 SOI CẦU TÀI XỈU PRO MAX 🎲
+            </h1>
+            <p class="text-gray-400 mt-2">Phân tích thống kê xác suất chuyên nghiệp</p>
+        </header>
+
+        <!-- KHUYẾN NGHỊ CHÍNH -->
+        <section id="mainRecommendation" class="mb-6 p-4 rounded-xl bg-gray-800 border-2 border-gray-700">
+            <h2 class="text-lg font-bold mb-3 text-center">📊 KHUYẾN NGHỊ PHIÊN TIẾP THEO</h2>
+            <div id="recommendationContent" class="text-center">
+                <p class="text-gray-400">Nhập ít nhất 30 phiên để có khuyến nghị chính xác</p>
+            </div>
+        </section>
+
+        <!-- NÚT NHẬP NHANH -->
+        <section class="mb-6 grid grid-cols-2 md:grid-cols-4 gap-3">
+            <button id="btnTai" onclick="addResult('T')" 
+                class="btn-bounce bg-green-600 hover:bg-green-500 text-white font-bold py-4 px-6 rounded-xl text-xl transition-all shadow-lg shadow-green-600/30">
+                🟢 TÀI (T)
+            </button>
+            <button id="btnXiu" onclick="addResult('X')" 
+                class="btn-bounce bg-red-600 hover:bg-red-500 text-white font-bold py-4 px-6 rounded-xl text-xl transition-all shadow-lg shadow-red-600/30">
+                🔴 XỈU (X)
+            </button>
+            <button onclick="undoLast()" 
+                class="btn-bounce bg-yellow-600 hover:bg-yellow-500 text-white font-bold py-3 px-4 rounded-xl transition-all">
+                ↩️ Hoàn tác
+            </button>
+            <button onclick="clearAll()" 
+                class="btn-bounce bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-4 rounded-xl transition-all">
+                🗑️ Xóa hết
+            </button>
+        </section>
+
+        <!-- NHẬP HÀNG LOẠT -->
+        <section class="mb-6 p-4 rounded-xl bg-gray-800">
+            <h3 class="font-bold mb-2">📝 Nhập hàng loạt</h3>
+            <div class="flex gap-2">
+                <input type="text" id="bulkInput" placeholder="Ví dụ: T X X T T X T T T X..." 
+                    class="flex-1 bg-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
+                <button onclick="bulkImport()" 
+                    class="btn-bounce bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg font-bold transition-all">
+                    Nhập
+                </button>
+            </div>
+        </section>
+
+        <!-- LỊCH SỬ KẾT QUẢ -->
+        <section class="mb-6 p-4 rounded-xl bg-gray-800">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold">📜 Lịch sử kết quả (<span id="totalCount">0</span> phiên)</h3>
+                <div class="text-sm text-gray-400">
+                    <span class="text-green-400" id="taiCount">TÀI: 0</span> | 
+                    <span class="text-red-400" id="xiuCount">XỈU: 0</span>
+                </div>
+            </div>
+            <div id="historyGrid" class="history-grid max-h-40 overflow-y-auto p-2 bg-gray-900 rounded-lg">
+                <p class="text-gray-500 text-sm col-span-full text-center">Chưa có dữ liệu</p>
+            </div>
+        </section>
+
+        <!-- BẢNG XẾP HẠNG PHƯƠNG PHÁP -->
+        <section class="mb-6 p-4 rounded-xl bg-gray-800">
+            <h3 class="font-bold mb-3">🏆 BẢNG XẾP HẠNG PHƯƠNG PHÁP</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th class="px-2 py-2 text-left rounded-tl-lg">#</th>
+                            <th class="px-2 py-2 text-left">Phương pháp</th>
+                            <th class="px-2 py-2 text-center">Dự đoán</th>
+                            <th class="px-2 py-2 text-center">Winrate</th>
+                            <th class="px-2 py-2 text-center">Lãi/Lỗ</th>
+                            <th class="px-2 py-2 text-center rounded-tr-lg">Mẫu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingTable">
+                        <tr><td colspan="6" class="text-center py-4 text-gray-500">Cần thêm dữ liệu</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p id="dataWarning" class="text-yellow-400 text-sm mt-2 text-center hidden">
+                ⚠️ Cần nhập thêm dữ liệu để thống kê chính xác (tối thiểu 30 phiên)
+            </p>
+        </section>
+
+        <!-- BIỂU ĐỒ -->
+        <section class="mb-6 grid md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-gray-800">
+                <h3 class="font-bold mb-3 text-center">📊 So sánh Winrate</h3>
+                <canvas id="winrateChart" height="200"></canvas>
+            </div>
+            <div class="p-4 rounded-xl bg-gray-800">
+                <h3 class="font-bold mb-3 text-center">📈 Lợi nhuận tích lũy TOP 3</h3>
+                <canvas id="profitChart" height="200"></canvas>
+            </div>
+        </section>
+
+        <!-- QUẢN LÝ VỐN -->
+        <section class="mb-6 p-4 rounded-xl bg-gray-800">
+            <h3 class="font-bold mb-3">💰 QUẢN LÝ VỐN</h3>
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">Vốn hiện tại</label>
+                    <input type="number" id="capitalInput" value="10000000" 
+                        class="w-full bg-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
+                        onchange="calculateBetting()">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">% cược mỗi tay</label>
+                    <input type="number" id="betPercentInput" value="3" min="1" max="10"
+                        class="w-full bg-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
+                        onchange="calculateBetting()">
+                </div>
+            </div>
+            
+            <div id="bettingAdvice" class="grid md:grid-cols-3 gap-3 text-center">
+                <div class="p-3 bg-green-900/50 rounded-lg border border-green-600">
+                    <p class="text-sm text-gray-400">Cược cố định (3%)</p>
+                    <p class="text-xl font-bold text-green-400" id="fixedBet">300,000đ</p>
+                </div>
+                <div class="p-3 bg-blue-900/50 rounded-lg border border-blue-600">
+                    <p class="text-sm text-gray-400">Fibonacci (Bước 1)</p>
+                    <p class="text-xl font-bold text-blue-400" id="fiboBet">100,000đ</p>
+                </div>
+                <div class="p-3 bg-red-900/50 rounded-lg border border-red-600">
+                    <p class="text-sm text-gray-400">⚠️ Martingale</p>
+                    <p class="text-sm font-bold text-red-400">DỄ CHÁY TÀI KHOẢN!</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3 mt-4">
+                <div class="p-3 bg-green-900/30 rounded-lg text-center">
+                    <p class="text-sm text-gray-400">🎯 Chốt lời (+30%)</p>
+                    <p class="text-lg font-bold text-green-400" id="takeProfitTarget">13,000,000đ</p>
+                </div>
+                <div class="p-3 bg-red-900/30 rounded-lg text-center">
+                    <p class="text-sm text-gray-400">🛑 Cắt lỗ (-30%)</p>
+                    <p class="text-lg font-bold text-red-400" id="stopLossTarget">7,000,000đ</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TIỆN ÍCH -->
+        <section class="mb-6 p-4 rounded-xl bg-gray-800">
+            <h3 class="font-bold mb-3">🛠️ TIỆN ÍCH</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <button onclick="copyRecommendation()" 
+                    class="btn-bounce bg-purple-600 hover:bg-purple-500 px-4 py-2 rounded-lg font-bold transition-all">
+                    📋 Sao chép KN
+                </button>
+                <button onclick="exportCSV()" 
+                    class="btn-bounce bg-green-700 hover:bg-green-600 px-4 py-2 rounded-lg font-bold transition-all">
+                    📤 Xuất CSV
+                </button>
+                <button onclick="document.getElementById('csvFileInput').click()" 
+                    class="btn-bounce bg-blue-700 hover:bg-blue-600 px-4 py-2 rounded-lg font-bold transition-all">
+                    📥 Nhập CSV
+                </button>
+                <input type="file" id="csvFileInput" accept=".csv" onchange="importCSV(event)" class="hidden">
+                <button onclick="resetAllData()" 
+                    class="btn-bounce bg-red-700 hover:bg-red-600 px-4 py-2 rounded-lg font-bold transition-all">
+                    🔄 Reset tất cả
+                </button>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center text-sm text-gray-500 py-4 border-t border-gray-700">
+            <p class="text-yellow-500 font-bold mb-2">
+                ⚠️ Đây là THỐNG KÊ XÁC SUẤT dựa trên lịch sử, KHÔNG đảm bảo thắng 100%.
+            </p>
+            <p>Cờ bạc có rủi ro. Chơi có trách nhiệm.</p>
+            <p class="mt-2 text-gray-600">© 2024 Soi Cầu Tài Xỉu Pro Max</p>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== BIẾN TOÀN CỤC ====================
+        let history = []; // Mảng lưu lịch sử: 'T' hoặc 'X'
+        let winrateChart = null;
+        let profitChart = null;
+
+        // ==================== KHỞI TẠO ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromLocalStorage();
+            initCharts();
+            updateAll();
+            calculateBetting();
+        });
+
+        // ==================== QUẢN LÝ DỮ LIỆU ====================
+        
+        // Thêm kết quả mới
+        function addResult(result) {
+            if (result !== 'T' && result !== 'X') return;
+            history.push(result);
+            saveToLocalStorage();
+            updateAll();
+        }
+
+        // Hoàn tác kết quả cuối
+        function undoLast() {
+            if (history.length === 0) return;
+            history.pop();
+            saveToLocalStorage();
+            updateAll();
+        }
+
+        // Xóa tất cả
+        function clearAll() {
+            if (history.length === 0) return;
+            if (confirm('Bạn có chắc muốn xóa toàn bộ lịch sử?')) {
+                history = [];
+                saveToLocalStorage();
+                updateAll();
+            }
+        }
+
+        // Nhập hàng loạt
+        function bulkImport() {
+            const input = document.getElementById('bulkInput').value.toUpperCase();
+            const results = input.split(/[\s,]+/).filter(r => r === 'T' || r === 'X');
+            if (results.length === 0) {
+                alert('Không tìm thấy dữ liệu hợp lệ. Vui lòng nhập T hoặc X cách nhau bởi dấu cách.');
+                return;
+            }
+            history = history.concat(results);
+            saveToLocalStorage();
+            updateAll();
+            document.getElementById('bulkInput').value = '';
+            alert(`Đã nhập ${results.length} phiên thành công!`);
+        }
+
+        // Lưu localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('taixiu_history', JSON.stringify(history));
+            localStorage.setItem('taixiu_capital', document.getElementById('capitalInput').value);
+            localStorage.setItem('taixiu_betPercent', document.getElementById('betPercentInput').value);
+        }
+
+        // Đọc localStorage
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('taixiu_history');
+            if (saved) {
+                history = JSON.parse(saved);
+            }
+            const capital = localStorage.getItem('taixiu_capital');
+            if (capital) {
+                document.getElementById('capitalInput').value = capital;
+            }
+            const betPercent = localStorage.getItem('taixiu_betPercent');
+            if (betPercent) {
+                document.getElementById('betPercentInput').value = betPercent;
+            }
+        }
+
+        // Reset tất cả
+        function resetAllData() {
+            if (confirm('Bạn có chắc muốn xóa TẤT CẢ dữ liệu và cài đặt?')) {
+                localStorage.clear();
+                history = [];
+                document.getElementById('capitalInput').value = 10000000;
+                document.getElementById('betPercentInput').value = 3;
+                updateAll();
+                calculateBetting();
+            }
+        }
+
+        // ==================== CÁC PHƯƠNG PHÁP PHÂN TÍCH ====================
+
+        /**
+         * 1. CẦU BỆT: Đánh theo chuỗi liên tiếp
+         * Nếu đang có chuỗi >= 2 giống nhau, đánh tiếp theo chuỗi đó
+         */
+        function analyzeСauBet(data) {
+            if (data.length < 2) return { prediction: null, wins: 0, losses: 0, samples: 0, profitHistory: [] };
+            
+            let wins = 0, losses = 0;
+            let profitHistory = [0];
+            let runningProfit = 0;
+
+            for (let i = 2; i < data.length; i++) {
+                // Kiểm tra 2 phiên trước có giống nhau không
+                if (data[i-1] === data[i-2]) {
+                    // Dự đoán tiếp theo sẽ giống
+                    const prediction = data[i-1];
+                    if (data[i] === prediction) {
+                        wins++;
+                        runningProfit += 1;
+                    } else {
+                        losses++;
+                        runningProfit -= 1;
+                    }
+                }
+                profitHistory.push(runningProfit);
+            }
+
+            // Dự đoán phiên tiếp theo
+            let prediction = null;
+            if (data.length >= 2 && data[data.length-1] === data[data.length-2]) {
+                prediction = data[data.length-1];
+            }
+
+            return { prediction, wins, losses, samples: wins + losses, profitHistory };
+        }
+
+        /**
+         * 2. CẦU 1-1: Pattern xen kẽ T-X-T-X
+         * Nếu 2 phiên trước xen kẽ, đánh ngược lại phiên cuối
+         */
+        function analyzeCau11(data) {
+            if (data.length < 2) return { prediction: null, wins: 0, losses: 0, samples: 0, profitHistory: [] };
+            
+            let wins = 0, losses = 0;
+            let profitHistory = [0];
+            let runningProfit = 0;
+
+            for (let i = 2; i < data.length; i++) {
+                // Kiểm tra 2 phiên trước có xen kẽ không
+                if (data[i-1] !== data[i-2]) {
+                    // Dự đoán tiếp theo sẽ ngược với phiên trước
+                    const prediction = data[i-1] === 'T' ? 'X' : 'T';
+                    if (data[i] === prediction) {
+                        wins++;
+                        runningProfit += 1;
+                    } else {
+                        losses++;
+                        runningProfit -= 1;
+                    }
+                }
+                profitHistory.push(runningProfit);
+            }
+
+            // Dự đoán phiên tiếp theo
+            let prediction = null;
+            if (data.length >= 2 && data[data.length-1] !== data[data.length-2]) {
+                prediction = data[data.length-1] === 'T' ? 'X' : 'T';
+            }
+
+            return { prediction, wins, losses, samples: wins + losses, profitHistory };
+        }
+
+        /**
+         * 3. CẦU 2-2: Pattern T-T-X-X
+         * Sau 2 phiên giống nhau, đánh đổi
+         */
+        function analyzeCau22(data) {
+            if (data.length < 3) return { prediction: null, wins: 0, losses: 0, samples: 0, profitHistory: [] };
+            
+            let wins = 0, losses = 0;
+            let profitHistory = [0];
+            let runningProfit = 0;
+
+            for (let i = 3; i < data.length; i++) {
+                // Kiểm tra pattern: i-3 != i-2 và i-2 == i-1 (vừa có 2 cái giống)
+                if (data[i-3] !== data[i-2] && data[i-2] === data[i-1]) {
+                    // Dự đoán đổi
+                    const prediction = data[i-1] === 'T' ? 'X' : 'T';
+                    if (data[i] === prediction) {
+                        wins++;
+                        runningProfit += 1;
+                    } else {
+                        losses++;
+                        runningProfit -= 1;
+                    }
+                }
+                profitHistory.push(runningProfit);
+            }
+
+            // Dự đoán phiên tiếp theo
+            let prediction = null;
+            if (data.length >= 3) {
+                const last3 = data.slice(-3);
+                if (last3[0] !== last3[1] && last3[1] === last3[2]) {
+                    prediction = last3[2] === 'T' ? 'X' : 'T';
+                }
+            }
+
+            return { prediction, wins, losses, samples: wins + losses, profitHistory };
+        }
+
+        /**
+         * 4. CẦU 3-1: Sau 3 phiên giống nhau, đánh đổi
+         */
+        function analyzeCau31(data) {
+            if (data.length < 4) return { prediction: null, wins: 0, losses: 0, samples: 0, profitHistory: [] };
+            
+            let wins = 0, losses = 0;
+            let profitHistory = [0];
+            let runningProfit = 0;
+
+            for (let i = 4; i < data.length; i++) {
+                // Kiểm tra có 3 phiên liên tiếp giống nhau trước đó
+                if (data[i-4] !== data[i-3] && data[i-3] === data[i-2] && data[i-2] === data[i-1]) {
+                    // Dự đoán đổi
+                    const prediction = data[i-1] === 'T' ? 'X' : 'T';
+                    if (data[i] === prediction) {
+                        wins++;
+                        runningProfit += 1;
+                    } else {
+                        losses++;
+                        runningProfit -= 1;
+                    }
+                }
+                profitHistory.push(runningProfit);
+            }
+
+            // Dự đoán phiên tiếp theo
+            let prediction = null;
+            if (data.length >= 4) {
+                const last4 = data.slice(-4);
+                if (last4[0] !== last4[1] && last4[1] === last4[2] && last4[2] === last4[3]) {
+                    prediction = last4[3] === 'T' ? 'X' : 'T';
+                }
+            }
+
+            return { prediction, wins, losses, samples: wins + losses, profitHistory };
+        }
+
+        /**
+         * 5. CẦU 1-2-3: Pattern phức tạp, tìm chuỗi 1 rồi 2 rồi 3
+         * Ví dụ: T-XX-TTT thì đánh X, hoặc X-TT-XXX thì đánh T
+         */
+        function analyzeCau123(data) {
+            if (data.length < 6) return { prediction: null, wins: 0, losses: 0, samples: 0, profitHistory: [] };
+            
+            let wins = 0, losses = 0;
+            let profitHistory = [0];
+            let runningProfit = 0;
+
+            for (let i = 6; i < data.length; i++) {
+                // Tìm pattern 1-2-3
+                // Cần kiểm tra: 1 cái A, 2 cái B, 3 cái A
+                let foundPattern = false;
+                let prediction = null;
+
+                // Pattern: A-BB-AAA -> dự đoán B
+                if (data[i-6] !== data[i-5] && data[i-5] === data[i-4] && 
+                    data[i-4] !== data[i-3] && data[i-3] === data[i-2] && data[i-2] === data[i-1]) {
+                    // Sau AAA, dự đoán đổi
+                    prediction = data[i-1] === 'T' ? 'X' : 'T';
+                    foundPattern = true;
+                }
+
+                if (foundPattern && prediction) {
+                    if (data[i] === prediction) {
+                        wins++;
+                        runningProfit += 1;
+                    } else {
+                        losses++;
+                        runningProfit -= 1;
+                    }
+                }
+                profitHistory.push(runningProfit);
+            }
+
+            // Dự đoán phiên tiếp theo
+            let prediction = null;
+            if (data.length >= 6) {
+                const last6 = data.slice(-6);
+                if (last6[0] !== last6[1] && last6[1] === last6[2] && 
+                    last6[2] !== last6[3] && last6[3] === last6[4] && last6[4] === last6[5]) {
+                    prediction = last6[5] === 'T' ? 'X' : 'T';
+                }
+            }
+
+            return { prediction, wins, losses, samples: wins + losses, profitHistory };
+        }
+
+        /**
+         * 6. MARKOV BẬC 2: Dựa trên xác suất chuyển từ 2 trạng thái trước
+         */
+        function analyzeMarkov2(data) {
+            if (data.length < 3) return { prediction: null, wins: 0, losses: 0, samples: 0, profitHistory: [] };
+            
+            // Xây dựng bảng chuyển trạng thái
+            const transitions = {};
+            
+            for (let i = 2; i < data.length; i++) {
+                const state = data[i-2] + data[i-1];
+                if (!transitions[state]) {
+                    transitions[state] = { T: 0, X: 0 };
+                }
+                transitions[state][data[i]]++;
+            }
+
+            // Backtest
+            let wins = 0, losses = 0;
+            let profitHistory = [0];
+            let runningProfit = 0;
+
+            // Xây dựng bảng chuyển dần dần để backtest chính xác
+            const runningTransitions = {};
+
+            for (let i = 2; i < data.length; i++) {
+                const state = data[i-2] + data[i-1];
+                
+                // Dự đoán dựa trên dữ liệu tích lũy đến thời điểm này
+                if (runningTransitions[state]) {
+                    const tCount = runningTransitions[state].T;
+                    const xCount = runningTransitions[state].X;
+                    if (tCount !== xCount) {
+                        const prediction = tCount > xCount ? 'T' : 'X';
+                        if (data[i] === prediction) {
+                            wins++;
+                            runningProfit += 1;
+                        } else {
+                            losses++;
+                            runningProfit -= 1;
+                        }
+                    }
+                }
+
+                // Cập nhật bảng chuyển
+                if (!runningTransitions[state]) {
+                    runningTransitions[state] = { T: 0, X: 0 };
+                }
+                runningTransitions[state][data[i]]++;
+                profitHistory.push(runningProfit);
+            }
+
+            // Dự đoán phiên tiếp theo
+            let prediction = null;
+            if (data.length >= 2) {
+                const currentState = data[data.length-2] + data[data.length-1];
+                if (transitions[currentState]) {
+                    const tCount = transitions[currentState].T;
+                    const xCount = transitions[currentState].X;
+                    if (tCount !== xCount) {
+                        prediction = tCount > xCount ? 'T' : 'X';
+                    }
+                }
+            }
+
+            return { prediction, wins, losses, samples: wins + losses, profitHistory };
+        }
+
+        /**
+         * 7. MARKOV BẬC 3: Dựa trên xác suất chuyển từ 3 trạng thái trước
+         */
+        function analyzeMarkov3(data) {
+            if (data.length < 4) return { prediction: null, wins: 0, losses: 0, samples: 0, profitHistory: [] };
+            
+            // Xây dựng bảng chuyển trạng thái
+            const transitions = {};
+            
+            for (let i = 3; i < data.length; i++) {
+                const state = data[i-3] + data[i-2] + data[i-1];
+                if (!transitions[state]) {
+                    transitions[state] = { T: 0, X: 0 };
+                }
+                transitions[state][data[i]]++;
+            }
+
+            // Backtest
+            let wins = 0, losses = 0;
+            let profitHistory = [0];
+            let runningProfit = 0;
+
+            const runningTransitions = {};
+
+            for (let i = 3; i < data.length; i++) {
+                const state = data[i-3] + data[i-2] + data[i-1];
+                
+                if (runningTransitions[state]) {
+                    const tCount = runningTransitions[state].T;
+                    const xCount = runningTransitions[state].X;
+                    if (tCount !== xCount) {
+                        const prediction = tCount > xCount ? 'T' : 'X';
+                        if (data[i] === prediction) {
+                            wins++;
+                            runningProfit += 1;
+                        } else {
+                            losses++;
+                            runningProfit -= 1;
+                        }
+                    }
+                }
+
+                if (!runningTransitions[state]) {
+                    runningTransitions[state] = { T: 0, X: 0 };
+                }
+                runningTransitions[state][data[i]]++;
+                profitHistory.push(runningProfit);
+            }
+
+            // Dự đoán phiên tiếp theo
+            let prediction = null;
+            if (data.length >= 3) {
+                const currentState = data[data.length-3] + data[data.length-2] + data[data.length-1];
+                if (transitions[currentState]) {
+                    const tCount = transitions[currentState].T;
+                    const xCount = transitions[currentState].X;
+                    if (tCount !== xCount) {
+                        prediction = tCount > xCount ? 'T' : 'X';
+                    }
+                }
+            }
+
+            return { prediction, wins, losses, samples: wins + losses, profitHistory };
+        }
+
+        // ==================== PHÂN TÍCH TỔNG HỢP ====================
+        
+        function analyzeAll() {
+            const methods = [
+                { name: 'Cầu Bệt', analyze: analyzeСauBet },
+                { name: 'Cầu 1-1', analyze: analyzeCau11 },
+                { name: 'Cầu 2-2', analyze: analyzeCau22 },
+                { name: 'Cầu 3-1', analyze: analyzeCau31 },
+                { name: 'Cầu 1-2-3', analyze: analyzeCau123 },
+                { name: 'Markov Bậc 2', analyze: analyzeMarkov2 },
+                { name: 'Markov Bậc 3', analyze: analyzeMarkov3 }
+            ];
+
+            const results = methods.map(method => {
+                const result = method.analyze(history);
+                const winrate = result.samples > 0 ? 
+                    ((result.wins / result.samples) * 100).toFixed(1) : 0;
+                const profit = result.wins - result.losses;
+                
+                return {
+                    name: method.name,
+                    prediction: result.prediction,
+                    winrate: parseFloat(winrate),
+                    profit: profit,
+                    samples: result.samples,
+                    wins: result.wins,
+                    losses: result.losses,
+                    profitHistory: result.profitHistory
+                };
+            });
+
+            // Sắp xếp theo winrate giảm dần
+            results.sort((a, b) => {
+                if (b.winrate !== a.winrate) return b.winrate - a.winrate;
+                return b.samples - a.samples; // Nếu winrate bằng nhau, ưu tiên nhiều mẫu hơn
+            });
+
+            return results;
+        }
+
+        // ==================== CẬP NHẬT GIAO DIỆN ====================
+
+        function updateAll() {
+            updateHistoryDisplay();
+            updateRankingTable();
+            updateRecommendation();
+            updateCharts();
+        }
+
+        // Hiển thị lịch sử
+        function updateHistoryDisplay() {
+            const grid = document.getElementById('historyGrid');
+            const totalCount = document.getElementById('totalCount');
+            const taiCount = document.getElementById('taiCount');
+            const xiuCount = document.getElementById('xiuCount');
+
+            totalCount.textContent = history.length;
+            const tCount = history.filter(r => r === 'T').length;
+            const xCount = history.filter(r => r === 'X').length;
+            taiCount.textContent = `TÀI: ${tCount}`;
+            xiuCount.textContent = `XỈU: ${xCount}`;
+
+            if (history.length === 0) {
+                grid.innerHTML = '<p class="text-gray-500 text-sm col-span-full text-center">Chưa có dữ liệu</p>';
+                return;
+            }
+
+            grid.innerHTML = history.map((r, i) => `
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold cursor-default
+                    ${r === 'T' ? 'bg-green-600' : 'bg-red-600'}" title="Phiên ${i + 1}">
+                    ${r}
+                </div>
+            `).join('');
+        }
+
+        // Cập nhật bảng xếp hạng
+        function updateRankingTable() {
+            const tableBody = document.getElementById('rankingTable');
+            const warning = document.getElementById('dataWarning');
+
+            if (history.length < 5) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-gray-500">Cần ít nhất 5 phiên để phân tích</td></tr>';
+                warning.classList.add('hidden');
+                return;
+            }
+
+            warning.classList.toggle('hidden', history.length >= 30);
+
+            const results = analyzeAll();
+
+            tableBody.innerHTML = results.map((r, i) => {
+                const winrateColor = r.winrate >= 70 ? 'text-green-400' : 
+                                    r.winrate >= 60 ? 'text-yellow-400' : 'text-red-400';
+                const profitColor = r.profit >= 0 ? 'text-green-400' : 'text-red-400';
+                const predictionDisplay = r.prediction ? 
+                    `<span class="${r.prediction === 'T' ? 'text-green-400' : 'text-red-400'} font-bold">
+                        ${r.prediction === 'T' ? '🟢 TÀI' : '🔴 XỈU'}
+                    </span>` : 
+                    '<span class="text-gray-500">—</span>';
+
+                return `
+                    <tr class="border-b border-gray-700 ${i === 0 ? 'bg-yellow-900/20' : ''}">
+                        <td class="px-2 py-2 font-bold ${i === 0 ? 'text-yellow-400' : ''}">${i + 1}</td>
+                        <td class="px-2 py-2">${r.name}</td>
+                        <td class="px-2 py-2 text-center">${predictionDisplay}</td>
+                        <td class="px-2 py-2 text-center ${winrateColor} font-bold">${r.winrate}%</td>
+                        <td class="px-2 py-2 text-center ${profitColor}">${r.profit >= 0 ? '+' : ''}${r.profit}</td>
+                        <td class="px-2 py-2 text-center text-gray-400">${r.samples}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Cập nhật khuyến nghị chính
+        function updateRecommendation() {
+            const content = document.getElementById('recommendationContent');
+            const section = document.getElementById('mainRecommendation');
+
+            if (history.length < 30) {
+                content.innerHTML = `
+                    <p class="text-yellow-400 text-lg">⏳ Cần nhập thêm ${30 - history.length} phiên nữa để có khuyến nghị chính xác</p>
+                    <p class="text-gray-500 mt-2">Đã có: ${history.length}/30 phiên</p>
+                `;
+                section.classList.remove('border-green-500', 'border-red-500');
+                section.classList.add('border-gray-700');
+                return;
+            }
+
+            const results = analyzeAll();
+            const top1 = results[0];
+            const top2 = results[1];
+
+            // Kiểm tra siêu cầu
+            let isSuperSignal = false;
+            if (top1.prediction && top2.prediction && 
+                top1.prediction === top2.prediction && 
+                (top1.winrate + top2.winrate) / 2 >= 65) {
+                isSuperSignal = true;
+            }
+
+            if (top1.winrate >= 68 && top1.prediction) {
+                const bgColor = top1.prediction === 'T' ? 'from-green-600 to-green-800' : 'from-red-600 to-red-800';
+                const borderColor = top1.prediction === 'T' ? 'border-green-500' : 'border-red-500';
+                
+                section.classList.remove('border-gray-700', 'border-green-500', 'border-red-500');
+                section.classList.add(borderColor);
+
+                content.innerHTML = `
+                    ${isSuperSignal ? '<div class="text-yellow-400 text-xl mb-2 pulse-glow inline-block px-4 py-1 rounded-full border border-yellow-400">🔥 SIÊU CẦU - XÁC SUẤT CAO 🔥</div><br>' : ''}
+                    <div class="bg-gradient-to-r ${bgColor} inline-block px-8 py-4 rounded-xl pulse-glow">
+                        <p class="text-2xl md:text-3xl font-bold">
+                            ✅ NÊN ĐÁNH: ${top1.prediction === 'T' ? '🟢 TÀI' : '🔴 XỈU'}
+                        </p>
+                        <p class="text-xl mt-2">Winrate: ${top1.winrate}%</p>
+                    </div>
+                    <p class="text-gray-400 mt-3">Phương pháp: ${top1.name} | Mẫu: ${top1.samples} | Lãi: ${top1.profit >= 0 ? '+' : ''}${top1.profit}</p>
+                `;
+            } else {
+                section.classList.remove('border-green-500', 'border-red-500');
+                section.classList.add('border-gray-700');
+
+                content.innerHTML = `
+                    <div class="bg-red-900/50 border-2 border-red-500 inline-block px-8 py-4 rounded-xl">
+                        <p class="text-2xl md:text-3xl font-bold text-red-400">
+                            ⚠️ CẦU XẤU - KHÔNG NÊN VÀO TIỀN
+                        </p>
+                        <p class="text-xl mt-2 text-red-300">CHỜ CẦU ĐẸP</p>
+                    </div>
+                    <p class="text-gray-400 mt-3">
+                        Winrate cao nhất: ${top1.winrate}% (${top1.name}) - Chưa đủ điều kiện (cần ≥68%)
+                    </p>
+                `;
+            }
+        }
+
+        // ==================== BIỂU ĐỒ ====================
+
+        function initCharts() {
+            const winrateCtx = document.getElementById('winrateChart').getContext('2d');
+            const profitCtx = document.getElementById('profitChart').getContext('2d');
+
+            winrateChart = new Chart(winrateCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Winrate (%)',
+                        data: [],
+                        backgroundColor: [],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: '#374151' },
+                            ticks: { color: '#9ca3af' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9ca3af', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            profitChart = new Chart(profitCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { color: '#9ca3af', font: { size: 10 } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#374151' },
+                            ticks: { color: '#9ca3af' }
+                        },
+                        x: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            if (history.length < 5) {
+                winrateChart.data.labels = [];
+                winrateChart.data.datasets[0].data = [];
+                winrateChart.update();
+                
+                profitChart.data.labels = [];
+                profitChart.data.datasets = [];
+                profitChart.update();
+                return;
+            }
+
+            const results = analyzeAll();
+
+            // Cập nhật biểu đồ winrate
+            winrateChart.data.labels = results.map(r => r.name.replace(' ', '\n'));
+            winrateChart.data.datasets[0].data = results.map(r => r.winrate);
+            winrateChart.data.datasets[0].backgroundColor = results.map(r => 
+                r.winrate >= 70 ? '#22c55e' : r.winrate >= 60 ? '#eab308' : '#ef4444'
+            );
+            winrateChart.update();
+
+            // Cập nhật biểu đồ lợi nhuận TOP 3
+            const top3 = results.slice(0, 3);
+            const colors = ['#22c55e', '#3b82f6', '#a855f7'];
+            
+            const maxLength = Math.max(...top3.map(r => r.profitHistory ? r.profitHistory.length : 0));
+            profitChart.data.labels = Array.from({length: maxLength}, (_, i) => i + 1);
+            
+            profitChart.data.datasets = top3.map((r, i) => ({
+                label: r.name,
+                data: r.profitHistory || [],
+                borderColor: colors[i],
+                backgroundColor: colors[i] + '20',
+                fill: false,
+                tension: 0.3,
+                pointRadius: 0
+            }));
+            profitChart.update();
+        }
+
+        // ==================== QUẢN LÝ VỐN ====================
+
+        function calculateBetting() {
+            const capital = parseFloat(document.getElementById('capitalInput').value) || 0;
+            const betPercent = parseFloat(document.getElementById('betPercentInput').value) || 3;
+
+            // Cược cố định
+            const fixedBet = capital * (betPercent / 100);
+            document.getElementById('fixedBet').textContent = formatMoney(fixedBet);
+
+            // Fibonacci (bước đầu tiên, thường là 1 đơn vị nhỏ)
+            const fiboUnit = capital * 0.01; // 1% vốn làm đơn vị Fibonacci
+            document.getElementById('fiboBet').textContent = formatMoney(fiboUnit);
+
+            // Chốt lời / Cắt lỗ
+            document.getElementById('takeProfitTarget').textContent = formatMoney(capital * 1.3);
+            document.getElementById('stopLossTarget').textContent = formatMoney(capital * 0.7);
+
+            saveToLocalStorage();
+        }
+
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('vi-VN', { 
+                style: 'currency', 
+                currency: 'VND',
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // ==================== TIỆN ÍCH ====================
+
+        // Sao chép khuyến nghị
+        function copyRecommendation() {
+            if (history.length < 30) {
+                alert('Cần ít nhất 30 phiên để có khuyến nghị!');
+                return;
+            }
+
+            const results = analyzeAll();
+            const top1 = results[0];
+            
+            let text = `🎲 SOI CẦU TÀI XỈU PRO MAX 🎲\n`;
+            text += `━━━━━━━━━━━━━━━━━━━━\n`;
+            text += `📊 Tổng phiên: ${history.length}\n`;
+            text += `━━━━━━━━━━━━━━━━━━━━\n`;
+            
+            if (top1.winrate >= 68 && top1.prediction) {
+                text += `✅ KHUYẾN NGHỊ: ${top1.prediction === 'T' ? 'TÀI' : 'XỈU'}\n`;
+                text += `📈 Winrate: ${top1.winrate}%\n`;
+                text += `🎯 Phương pháp: ${top1.name}\n`;
+            } else {
+                text += `⚠️ CẦU XẤU - KHÔNG NÊN VÀO TIỀN\n`;
+                text += `📈 Winrate cao nhất: ${top1.winrate}%\n`;
+            }
+            
+            text += `━━━━━━━━━━━━━━━━━━━━\n`;
+            text += `⚠️ Đây là thống kê xác suất, không đảm bảo thắng 100%`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Đã sao chép khuyến nghị!');
+            }).catch(() => {
+                // Fallback cho trình duyệt cũ
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('Đã sao chép khuyến nghị!');
+            });
+        }
+
+        // Xuất CSV
+        function exportCSV() {
+            if (history.length === 0) {
+                alert('Không có dữ liệu để xuất!');
+                return;
+            }
+
+            let csv = 'Phien,KetQua\n';
+            history.forEach((r, i) => {
+                csv += `${i + 1},${r}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `taixiu_history_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        }
+
+        // Nhập CSV
+        function importCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const lines = text.split('\n').slice(1); // Bỏ header
+                const newResults = [];
+
+                lines.forEach(line => {
+                    const parts = line.split(',');
+                    if (parts.length >= 2) {
+                        const result = parts[1].trim().toUpperCase();
+                        if (result === 'T' || result === 'X') {
+                            newResults.push(result);
+                        }
+                    }
+                });
+
+                if (newResults.length > 0) {
+                    if (confirm(`Tìm thấy ${newResults.length} phiên. Bạn muốn:\n- OK: Thêm vào cuối\n- Cancel: Thay thế toàn bộ`)) {
+                        history = history.concat(newResults);
+                    } else {
+                        history = newResults;
+                    }
+                    saveToLocalStorage();
+                    updateAll();
+                    alert(`Đã nhập ${newResults.length} phiên thành công!`);
+                } else {
+                    alert('Không tìm thấy dữ liệu hợp lệ trong file CSV!');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; // Reset input
+        }
+
+        // ==================== PHÍM TẮT ====================
+        document.addEventListener('keydown', function(e) {
+            // Không xử lý nếu đang focus vào input
+            if (e.target.tagName === 'INPUT') return;
+
+            if (e.key.toUpperCase() === 'T') {
+                addResult('T');
+            } else if (e.key.toUpperCase() === 'X') {
+                addResult('X');
+            } else if (e.key === 'z' && e.ctrlKey) {
+                e.preventDefault();
+                undoLast();
+            }
+        });
+    </script>
+</body>
+</html>
